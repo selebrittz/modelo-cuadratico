@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Definimos la codificación para que acepte tildes y caracteres en español -->
+    <meta charset="UTF-8">
+
+    <!-- Título que aparece en la pestaña del navegador -->
+    <title>Sistema Distribuido con Redis</title>
+</head>
+<body>
+
+    <!-- Título principal de la página -->
+    <h1>Sistema distribuido con Backend y Redis</h1>
+
+    <!-- Texto indicativo para el usuario -->
+    <p>Ingrese un valor para x:</p>
+
+    <!-- Campo donde el usuario escribe el valor de x -->
+    <input type="number" id="valorX" placeholder="Ejemplo: 4">
+
+    <!-- Botón que ejecuta la función consultar() cuando se hace clic -->
+    <button onclick="consultar()">Calcular</button>
+
+    <!-- Sección donde se mostrará la respuesta del backend -->
+    <h2>Resultado</h2>
+    <pre id="resultado"></pre>
+
+
+    <script>
+        /*
+            Esta función se ejecuta cuando el usuario presiona el botón Calcular.
+            Su trabajo es:
+            1. Leer el valor de x.
+            2. Enviar ese valor al backend.
+            3. Recibir la respuesta.
+            4. Mostrar el resultado en pantalla.
+        */
+        async function consultar() {
+
+            // Obtenemos el valor ingresado por el usuario en el input
+            const x = document.getElementById("valorX").value;
+
+
+            // Validamos que el usuario haya escrito algo
+            if (x === "") {
+                alert("Ingrese un valor para x");
+                return;
+            }
+
+
+            /*
+                Dirección del backend.
+
+                En el sistema distribuido real, esta IP debe ser la IP
+                de la máquina virtual donde está corriendo el backend.
+
+                Ejemplo:
+                VM2 Backend: 10.0.2.16
+            */
+            const BACKEND_URL = "http://10.0.2.16:5000";
+
+
+            // Armamos la URL completa para consultar al backend.
+            // Si x vale 4, queda:
+            // http://10.0.2.16:5000/calcular?x=4
+            const url = `${BACKEND_URL}/calcular?x=${x}`;
+
+
+            try {
+                // Enviamos la petición al backend usando fetch
+                const respuesta = await fetch(url);
+
+                // Convertimos la respuesta del backend a formato JSON
+                const datos = await respuesta.json();
+
+
+                // Mostramos el resultado en pantalla.
+                // JSON.stringify sirve para mostrar el JSON ordenado y legible.
+                document.getElementById("resultado").textContent =
+                    JSON.stringify(datos, null, 2);
+
+            } catch (error) {
+
+                // Si ocurre un error, por ejemplo si el backend no está prendido,
+                // mostramos un mensaje de error en pantalla.
+                document.getElementById("resultado").textContent =
+                    "Error al consultar el backend";
+            }
+        }
+    </script>
+</body>
+</html>

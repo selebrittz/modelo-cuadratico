@@ -1,0 +1,8 @@
+# Framework para crear el backend web
+flask
+
+# Permite que el frontend consulte al backend desde otro origen
+flask-cors
+
+# Librería para conectar Python con Redis
+redis
